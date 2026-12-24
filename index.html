@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shared Campaign Calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  /* One unit = 1px of a 1920×1080 design, so text keeps its size relation while the layout stretches to fill the screen */
+  :root { --u: min(calc(100vw / 1920), calc(100vh / 1080)); --navy: #1f2d6e; }
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+  body { font-family: 'DM Sans', 'Roboto', sans-serif; color: var(--navy); }
+
+  .deck { position: fixed; inset: 0; }
+  .slide { position: absolute; inset: 0; display: flex; flex-direction: column; background: #fff; opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility .5s; }
+  .slide.is-on { opacity: 1; visibility: visible; }
+
+  /* Header with both logos, on every slide */
+  .head { flex: none; display: flex; align-items: center; justify-content: space-between; height: calc(112 * var(--u)); padding: 0 calc(64 * var(--u)); border-bottom: 1px solid #ececec; }
+  .head img { display: block; }
+  .head .egov { height: calc(48 * var(--u)); }
+  .head .digit { height: calc(44 * var(--u)); }
+  .body { flex: 1; min-height: 0; display: flex; padding: 0 calc(96 * var(--u)); }
+
+  /* Slide 1: title */
+  .s1 .body { align-items: center; gap: calc(64 * var(--u)); }
+  .s1-text { flex: 1 1 0; display: flex; flex-direction: column; justify-content: center; height: 100%; padding: calc(40 * var(--u)) 0; }
+  .s1-kicker { margin: 0; font: 700 calc(32 * var(--u))/1.2 'DM Sans', sans-serif; letter-spacing: .02em; color: var(--navy); }
+  .s1-title { margin: calc(48 * var(--u)) 0 0; font: 400 calc(104 * var(--u))/1.14 'DM Sans', sans-serif; letter-spacing: -.01em; color: #9a9a9a; }
+  .s1-rule { width: calc(550 * var(--u)); height: calc(4 * var(--u)); margin: calc(48 * var(--u)) 0 0; border: 0; background: #f47c20; }
+  .s1-sub { max-width: calc(600 * var(--u)); margin: calc(26 * var(--u)) 0 0; font: italic 400 calc(26 * var(--u))/1.37 'DM Sans', sans-serif; color: var(--navy); }
+  .s1-date { margin: calc(96 * var(--u)) 0 0; font: 400 calc(26 * var(--u)) 'DM Sans', sans-serif; color: #8a8a8a; }
+
+  /* Globe and its key: plain white, no grid */
+  .s1-visual { position: relative; flex: 1 1 0; height: 84%; }
+  .s1-visual::before { content: ''; position: absolute; inset: 4% 2% 2% 8%; border-radius: calc(40 * var(--u)); background: linear-gradient(135deg, #fbeee8 0%, #eef6fc 100%); }
+
+  /* Slide 2: what we mean */
+  .s2 .body { flex-direction: column; justify-content: center; align-items: center; }
+  .s2-title { margin: 0; max-width: calc(1500 * var(--u)); text-align: center; font: 700 calc(56 * var(--u))/1.2 'Roboto', sans-serif; color: var(--navy); }
+  .s2-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(40 * var(--u)); width: 100%; margin: 0; padding: 0; list-style: none; max-height: 0; overflow: visible; transition: max-height .6s cubic-bezier(.2, .8, .2, 1), margin .6s cubic-bezier(.2, .8, .2, 1); }
+  /* Title sits in the middle until the first card comes, then moves up to make room */
+  .s2.built .s2-cards { max-height: calc(400 * var(--u)); margin-top: calc(64 * var(--u)); }
+  .s2-cards li { display: flex; flex-direction: column; align-items: center; text-align: center; padding: calc(48 * var(--u)) calc(32 * var(--u)) calc(40 * var(--u)); border-radius: calc(16 * var(--u)); background: #fbeee8; }
+  .s2-cards svg { width: calc(72 * var(--u)); height: calc(72 * var(--u)); fill: none; stroke: var(--navy); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .s2-cards h3 { margin: calc(28 * var(--u)) 0 0; font: 700 calc(30 * var(--u))/1.2 'Roboto', sans-serif; color: var(--navy); }
+  .s2-cards p { margin: calc(12 * var(--u)) 0 0; font: 400 calc(22 * var(--u))/1.37 'DM Sans', sans-serif; color: #363636; }
+
+  .shot { position: absolute; margin: 0; overflow: hidden; border: 1px solid #e3e6ea; border-radius: calc(14 * var(--u)); background: #fff; box-shadow: 0 calc(24 * var(--u)) calc(60 * var(--u)) rgba(11, 61, 94, .18); }
+  .shot .bar { display: flex; align-items: center; gap: calc(8 * var(--u)); height: calc(32 * var(--u)); padding: 0 calc(14 * var(--u)); background: #f3f5f7; border-bottom: 1px solid #e3e6ea; }
+  .shot .bar i { width: calc(11 * var(--u)); height: calc(11 * var(--u)); border-radius: 50%; background: #d6d9dd; }
+  .shot img { display: block; width: 100%; height: auto; }
+  .shot.back { right: 0; top: 0; width: 74%; }
+  .shot.front { left: 0; bottom: 0; width: 46%; }
+
+  /* Slide 3: why (quote + two stat cards) */
+  .s3 .body { flex-direction: column; justify-content: center; }
+  .s3-title { margin: 0; font: 700 calc(56 * var(--u))/1.2 'Roboto', sans-serif; color: var(--navy); }
+  .s3-rule { width: calc(260 * var(--u)); height: calc(3 * var(--u)); margin: calc(24 * var(--u)) 0 0; border: 0; background: #c84c0e; }
+  .s3-quote { position: relative; display: flex; gap: calc(36 * var(--u)); margin: calc(44 * var(--u)) 0 0; padding: calc(32 * var(--u)) calc(40 * var(--u)); border-radius: calc(20 * var(--u)); background: #fdf6f2; }
+  .s3-quote::before { content: '\201C'; flex: none; font: 700 calc(96 * var(--u))/.8 Georgia, serif; color: #c84c0e; }
+  .s3-quote blockquote { margin: 0; padding-left: calc(32 * var(--u)); border-left: 2px solid #f3c9b3; }
+  .s3-quote p { margin: 0; font: 400 calc(28 * var(--u))/1.4 'DM Sans', sans-serif; color: #1f2d4e; }
+  .s3-quote cite { display: block; margin-top: calc(14 * var(--u)); font: normal 500 calc(20 * var(--u))/1.37 'DM Sans', sans-serif; color: #a33e0b; }
+  .s3-stats { display: grid; grid-template-columns: 1fr 1fr; gap: calc(40 * var(--u)); margin: calc(40 * var(--u)) 0 0; padding: 0; list-style: none; }
+  .s3-stats li { display: flex; flex-direction: column; align-items: center; text-align: center; padding: calc(36 * var(--u)) calc(48 * var(--u)); border-radius: calc(24 * var(--u)); }
+  .s3-stats .blue { background: #f3f7fd; --c: #1d4ed8; }
+  .s3-stats .green { background: #f1fbf3; --c: #166534; }
+  .s3-stats svg { width: calc(56 * var(--u)); height: calc(56 * var(--u)); fill: none; stroke: var(--c); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .s3-stats b { margin-top: calc(16 * var(--u)); font: 700 calc(56 * var(--u))/1.1 'DM Sans', sans-serif; color: var(--c); }
+  .s3-stats span { align-self: stretch; margin-top: calc(20 * var(--u)); padding-top: calc(20 * var(--u)); border-top: 1px solid #dbe3ea; font: 400 calc(24 * var(--u))/1.37 'DM Sans', sans-serif; color: #1f2d4e; }
+  .s3-line { margin: calc(36 * var(--u)) 0 0; text-align: center; font: 700 calc(32 * var(--u))/1.37 'DM Sans', sans-serif; color: var(--navy); }
+
+  /* Phase 1 slides away, phase 2 comes in, on the same slide */
+  .s3-stage { display: grid; max-height: 0; transition: max-height .6s cubic-bezier(.2, .8, .2, 1); }
+  /* Only the title shows first, in the middle; it moves up when the quote comes in */
+  .s3.built .s3-stage { max-height: calc(900 * var(--u)); }
+  .s3-stage > .p1, .s3-stage > .p2 { grid-area: 1 / 1; transition: opacity .5s ease, transform .6s cubic-bezier(.2, .8, .2, 1); }
+  .s3-stage > .p2 { opacity: 0; transform: translateX(calc(160 * var(--u))); pointer-events: none; }
+  .s3:has(.swap.in) .p1 { opacity: 0; transform: translateX(calc(-160 * var(--u))); pointer-events: none; }
+  .s3:has(.swap.in) .p2 { opacity: 1; transform: none; pointer-events: auto; }
+  .s3-big { margin: calc(44 * var(--u)) 0 0; font: 700 calc(48 * var(--u))/1.2 'DM Sans', sans-serif; color: #c84c0e; }
+  .flow { display: grid; grid-template-columns: 1fr 1.3fr; gap: calc(32 * var(--u)); margin: calc(32 * var(--u)) 0 0; padding: 0; list-style: none; }
+  .flow > li { position: relative; padding: calc(32 * var(--u)) calc(36 * var(--u)); border-radius: calc(20 * var(--u)); background: #fdf6f2; }
+  .flow h3 { margin: 0; font: 700 calc(28 * var(--u))/1.25 'Roboto', sans-serif; color: var(--navy); }
+  .flow p { margin: calc(16 * var(--u)) 0 0; font: 400 calc(22 * var(--u))/1.4 'DM Sans', sans-serif; color: #363636; }
+  .orgs { display: grid; grid-template-columns: 1fr 1fr; gap: calc(12 * var(--u)); margin: calc(20 * var(--u)) 0 0; padding: 0; list-style: none; }
+  .orgs li { display: flex; flex-direction: column; align-items: center; gap: calc(8 * var(--u)); padding: calc(16 * var(--u)) calc(10 * var(--u)); border: 1px dashed #e0a684; border-radius: calc(12 * var(--u)); background: #fff; text-align: center; font: 500 calc(19 * var(--u))/1.25 'DM Sans', sans-serif; color: var(--navy); }
+  .orgs li:nth-child(1) { transform: rotate(-2deg); } .orgs li:nth-child(2) { transform: rotate(1.5deg); } .orgs li:nth-child(3) { transform: rotate(1deg); } .orgs li:nth-child(4) { transform: rotate(-1.5deg); }
+  .flow .orgs svg { width: calc(32 * var(--u)); height: calc(32 * var(--u)); margin: 0; stroke: #c84c0e; }
+  .flow .hits-where { margin: calc(12 * var(--u)) 0 0; font: 500 calc(20 * var(--u))/1.37 'DM Sans', sans-serif; color: var(--navy); }
+  .flow .hits-src { margin: calc(10 * var(--u)) 0 0; font: 400 calc(16 * var(--u))/1.37 'DM Sans', sans-serif; color: #595959; }
+  .cip { margin: calc(28 * var(--u)) 0 0; padding: calc(24 * var(--u)) calc(32 * var(--u)); border: 1px solid #d5e3ee; border-radius: calc(20 * var(--u)); background: #f3f7fb; }
+  .cip-tag { font: 700 calc(18 * var(--u)) 'Roboto', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #a33e0b; }
+  .cip-cases { display: grid; grid-template-columns: 1fr 1fr; gap: calc(40 * var(--u)); margin-top: calc(12 * var(--u)); }
+  .cip p { margin: 0; font: 400 calc(22 * var(--u))/1.4 'DM Sans', sans-serif; color: #363636; }
+  .cip b { color: var(--navy); }
+  .cip small { display: block; margin-top: calc(6 * var(--u)); font: 400 calc(15 * var(--u)) 'DM Sans', sans-serif; color: #595959; }
+  .hits { margin: calc(14 * var(--u)) 0 0; padding: 0; list-style: none; }
+  .hits li { display: flex; gap: calc(14 * var(--u)); padding: calc(10 * var(--u)) 0; border-top: 1px solid #f0d5c6; }
+  .hits li:first-child { border-top: 0; padding-top: 0; }
+  .hits b { flex: none; width: calc(110 * var(--u)); font: 700 calc(20 * var(--u))/1.37 'Roboto', sans-serif; color: #a33e0b; }
+  .hits span { display: block; margin-top: 0; font: 400 calc(20 * var(--u))/1.37 'DM Sans', sans-serif; color: #363636; }
+  .apr { margin: calc(16 * var(--u)) 0 0; }
+  .apr b { font: 700 calc(20 * var(--u)) 'Roboto', sans-serif; color: var(--navy); }
+  .apr-g { display: grid; grid-template-columns: repeat(7, 1fr); gap: calc(4 * var(--u)); margin-top: calc(8 * var(--u)); }
+  .apr-g s, .apr-g i { display: grid; place-items: center; height: calc(30 * var(--u)); border-radius: calc(6 * var(--u)); font: 500 calc(16 * var(--u)) 'DM Sans', sans-serif; font-style: normal; text-decoration: none; color: #505a5f; }
+  .apr-g s { font-weight: 700; color: #363636; }
+  .apr-g .c-chw, .apr-k .c-chw { background: #eab04f; color: #1f2d4e; }
+  .apr-g .c-net, .apr-k .c-net { background: #3fb58e; color: #1f2d4e; }
+  .apr-g .c-men, .apr-k .c-men { background: #9b82db; color: #1f2d4e; }
+  .apr-g .c-pol, .apr-k .c-pol { background: #5aa9e6; color: #1f2d4e; }
+  .apr-k { display: flex; flex-wrap: wrap; gap: calc(6 * var(--u)) calc(16 * var(--u)); margin: calc(12 * var(--u)) 0 0; padding: 0; list-style: none; font: 400 calc(17 * var(--u)) 'DM Sans', sans-serif; color: #363636; }
+  .apr-k li { display: inline-flex; align-items: center; gap: calc(6 * var(--u)); }
+  .apr-k i { width: calc(14 * var(--u)); height: calc(14 * var(--u)); border-radius: calc(3 * var(--u)); }
+  .flow svg { display: block; width: calc(64 * var(--u)); height: calc(64 * var(--u)); margin-top: calc(20 * var(--u)); fill: none; stroke: #c84c0e; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Slide 4: integrated health campaigns */
+  .s4 .body { flex-direction: column; justify-content: center; }
+  .s4-stage { max-height: 0; transition: max-height .6s cubic-bezier(.2, .8, .2, 1); }
+  .s4.built .s4-stage { max-height: calc(900 * var(--u)); }
+  .s4-lead { margin: calc(40 * var(--u)) 0 0; font: 400 calc(30 * var(--u))/1.37 'DM Sans', sans-serif; color: #363636; }
+  .vs { display: grid; grid-template-columns: 1fr 1fr; gap: calc(40 * var(--u)); margin: calc(32 * var(--u)) 0 0; padding: 0; list-style: none; }
+  .vs > li { padding: calc(32 * var(--u)) calc(40 * var(--u)); border-radius: calc(20 * var(--u)); }
+  .vs .now { background: #f6f7f8; }
+  .vs .int { background: #fdf6f2; outline: calc(3 * var(--u)) solid #c84c0e; }
+  .vs small { font: 700 calc(20 * var(--u)) 'Roboto', sans-serif; letter-spacing: .06em; color: #505a5f; text-transform: uppercase; }
+  .vs .int small { color: #a33e0b; }
+  .vs h3 { margin: calc(8 * var(--u)) 0 calc(20 * var(--u)); font: 700 calc(32 * var(--u))/1.2 'Roboto', sans-serif; color: var(--navy); }
+  .trip { display: flex; align-items: center; gap: calc(14 * var(--u)); margin-top: calc(12 * var(--u)); font: 500 calc(22 * var(--u)) 'DM Sans', sans-serif; color: #363636; }
+  .trip em { flex: none; width: calc(84 * var(--u)); font-style: normal; color: #505a5f; }
+  .pill { display: inline-flex; align-items: center; gap: calc(8 * var(--u)); padding: calc(6 * var(--u)) calc(14 * var(--u)); border: 1px solid #0b3d5e; border-radius: calc(999 * var(--u)); background: #fff; }
+  .pill i { width: calc(14 * var(--u)); height: calc(14 * var(--u)); border-radius: 50%; }
+  .vs p { margin: calc(24 * var(--u)) 0 0; font: 700 calc(24 * var(--u))/1.37 'DM Sans', sans-serif; color: var(--navy); }
+  .s4-line { margin: calc(36 * var(--u)) 0 0; font: 700 calc(32 * var(--u))/1.37 'DM Sans', sans-serif; color: #a33e0b; }
+
+  /* Slide 5: what we built */
+  .s5 .body { flex-direction: row; align-items: center; gap: calc(56 * var(--u)); }
+  .s5-l { flex: 0 0 40%; }
+  .s5-list { margin: calc(36 * var(--u)) 0 0; padding: 0; list-style: none; counter-reset: f; }
+  .s5-list li { position: relative; padding: calc(18 * var(--u)) calc(20 * var(--u)) calc(18 * var(--u)) calc(76 * var(--u)); border-radius: calc(16 * var(--u)); counter-increment: f; }
+  .s5-list li::before { content: counter(f); position: absolute; left: calc(20 * var(--u)); top: calc(18 * var(--u)); display: grid; place-items: center; width: calc(40 * var(--u)); height: calc(40 * var(--u)); border-radius: 50%; background: #fbeee8; font: 700 calc(20 * var(--u)) 'Roboto', sans-serif; color: #a33e0b; }
+  .s5-list small { display: block; font: 400 calc(20 * var(--u))/1.37 'DM Sans', sans-serif; color: #505a5f; }
+  .s5-list b { display: block; margin-top: calc(4 * var(--u)); font: 700 calc(28 * var(--u))/1.25 'Roboto', sans-serif; color: var(--navy); }
+  .s5[data-n="1"] .s5-list li:nth-child(1), .s5[data-n="2"] .s5-list li:nth-child(2), .s5[data-n="3"] .s5-list li:nth-child(3), .s5[data-n="4"] .s5-list li:nth-child(4), .s5[data-n="5"] .s5-list li:nth-child(5), .s5[data-n="6"] .s5-list li:nth-child(6) { background: #fdf6f2; box-shadow: inset calc(5 * var(--u)) 0 0 #c84c0e; }
+  .s5-r { position: relative; flex: 1 1 0; aspect-ratio: 16 / 10; }
+  .s5-r::before { content: ''; position: absolute; inset: -4% -3%; border-radius: calc(40 * var(--u)); background: linear-gradient(135deg, #fbeee8 0%, #eef6fc 100%); }
+  .s5-r .shot { inset: 0; width: auto; opacity: 0; transform: translateY(calc(30 * var(--u))); transition: opacity .5s ease, transform .6s cubic-bezier(.2, .8, .2, 1); }
+  .s5-r .shot img { width: 100%; height: calc(100% - 32 * var(--u)); object-fit: cover; object-position: top left; }
+  .s5-r .shot img[src$="product-globe.png"] { object-fit: contain; object-position: center; background: #f3f7f9; }
+  .s5[data-n="1"] .shot:nth-child(1), .s5[data-n="2"] .shot:nth-child(2), .s5[data-n="3"] .shot:nth-child(3), .s5[data-n="4"] .shot:nth-child(4), .s5[data-n="5"] .shot:nth-child(5), .s5[data-n="6"] .shot:nth-child(6) { opacity: 1; transform: none; }
+  .s5-list.tight li { padding-top: calc(12 * var(--u)); padding-bottom: calc(12 * var(--u)); }
+  .s5-list.tight li::before { top: calc(12 * var(--u)); }
+  .s7 .s5-r { aspect-ratio: 2820 / 1650; }
+  .s7:not(.built) .shot:nth-child(1) { opacity: 1; transform: none; }
+  .s7 .s5-r .shot img { object-fit: contain; object-position: center; background: #5a5a5a; }
+
+  /* Slide: case in point */
+  .s6 .body { flex-direction: column; justify-content: center; }
+  .s6 .s6-cases { margin-top: calc(32 * var(--u)); }
+  .s6-stage { max-height: 0; transition: max-height .6s cubic-bezier(.2, .8, .2, 1); }
+  .s6.built .s6-stage { max-height: calc(900 * var(--u)); }
+  .s6-tag { display: block; margin: calc(44 * var(--u)) 0 0; font: 700 calc(22 * var(--u)) 'Roboto', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #a33e0b; }
+  .s6-cases { display: grid; grid-template-columns: 1fr 1fr; gap: calc(40 * var(--u)); margin: calc(20 * var(--u)) 0 0; padding: 0; list-style: none; }
+  .s6-cases li { display: flex; flex-direction: column; padding: calc(40 * var(--u)) calc(44 * var(--u)); border: 1px solid #d5e3ee; border-radius: calc(24 * var(--u)); background: #f3f7fb; }
+  .s6-cases em { font: normal 700 calc(22 * var(--u)) 'Roboto', sans-serif; color: #505a5f; }
+  .s6-cases h3 { margin: calc(8 * var(--u)) 0 0; font: 700 calc(44 * var(--u))/1.15 'Roboto', sans-serif; color: var(--navy); }
+  .s6-cases p { margin: calc(20 * var(--u)) 0 0; font: 400 calc(28 * var(--u))/1.45 'DM Sans', sans-serif; color: #363636; }
+  .s6-cases p strong { color: #a33e0b; }
+  .s6-cases small { margin-top: auto; padding-top: calc(24 * var(--u)); font: 400 calc(17 * var(--u)) 'DM Sans', sans-serif; color: #595959; }
+
+  /* Build steps: each press brings the next one up from the bottom */
+
+  /* Slide 8: broader scope, a journey one stop per press */
+  .s8 .body { flex-direction: column; justify-content: center; }
+  .jr { position: relative; display: grid; grid-template-columns: 1fr 1fr 1fr 1.55fr 1fr; gap: calc(28 * var(--u)); margin: calc(56 * var(--u)) 0 0; padding: 0; list-style: none; }
+  .jr::before { content: ''; position: absolute; left: calc(40 * var(--u)); right: calc(18% - 40 * var(--u)); top: calc(36 * var(--u)); border-top: calc(3 * var(--u)) dashed #e0a684; }
+  .jr > li { position: relative; display: flex; flex-direction: column; }
+  .jr-ic { display: grid; place-items: center; width: calc(72 * var(--u)); height: calc(72 * var(--u)); border-radius: 50%; background: #c84c0e; box-shadow: 0 0 0 calc(8 * var(--u)) #fff; }
+  .jr-ic svg { width: calc(36 * var(--u)); height: calc(36 * var(--u)); fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .jr-card { flex: 1; margin-top: calc(24 * var(--u)); padding: calc(26 * var(--u)) calc(26 * var(--u)) calc(28 * var(--u)); border-radius: calc(18 * var(--u)); background: #fdf6f2; }
+  .jr h3 { margin: 0; font: 700 calc(26 * var(--u))/1.25 'Roboto', sans-serif; color: var(--navy); }
+  .jr p { margin: calc(12 * var(--u)) 0 0; font: 400 calc(20 * var(--u))/1.4 'DM Sans', sans-serif; color: #363636; }
+  .jr-search { margin-top: calc(18 * var(--u)); padding: calc(14 * var(--u)); border: 1px solid #e3e6ea; border-radius: calc(12 * var(--u)); background: #fff; }
+  .jr-q { display: flex; align-items: center; gap: calc(8 * var(--u)); padding: calc(8 * var(--u)) calc(14 * var(--u)); border: 1px solid #c9ced4; border-radius: 999px; font: 500 calc(18 * var(--u)) 'DM Sans', sans-serif; color: #363636; }
+  .jr-q svg { width: calc(18 * var(--u)); height: calc(18 * var(--u)); fill: none; stroke: #707070; stroke-width: 2.4; stroke-linecap: round; }
+  .jr .jr-res { margin: calc(12 * var(--u)) 0 0; font: 700 calc(18 * var(--u))/1.3 'Roboto', sans-serif; color: #1a4fb8; }
+  .jr-res small { display: block; margin-top: calc(4 * var(--u)); font: 400 calc(16 * var(--u))/1.35 'DM Sans', sans-serif; color: #505a5f; }
+  .jr-ask { display: grid; gap: calc(14 * var(--u)); margin-top: calc(16 * var(--u)); }
+  .jr-ask div { padding: calc(16 * var(--u)) calc(18 * var(--u)); border: 1px solid #f0cdb9; border-radius: calc(12 * var(--u)); background: #fff; }
+  .jr-ask b { display: block; font: 700 calc(19 * var(--u))/1.35 'Roboto', sans-serif; color: var(--navy); }
+  .jr-ask span { display: block; margin-top: calc(6 * var(--u)); font: 500 calc(18 * var(--u))/1.35 'DM Sans', sans-serif; color: #a33e0b; }
+  .jr-later .jr-ic { background: #fff; border: calc(3 * var(--u)) dashed #0b4b66; }
+  .jr-later .jr-ic svg { stroke: #0b4b66; }
+  .jr-later .jr-card { border: calc(2 * var(--u)) dashed #9fc3d6; background: #eef6fc; }
+  .jr-tag { align-self: flex-start; margin-bottom: calc(10 * var(--u)); padding: calc(4 * var(--u)) calc(12 * var(--u)); border-radius: 999px; background: #0b4b66; font: 700 calc(15 * var(--u)) 'Roboto', sans-serif; letter-spacing: .04em; color: #fff; }
+  .s9 .body { flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  .s9-title { margin: 0; font: 400 calc(120 * var(--u))/1.14 'DM Sans', sans-serif; color: var(--navy); }
+  .s9 .s1-rule { margin: calc(40 * var(--u)) auto 0; width: calc(320 * var(--u)); }
+  .s9 .s1-kicker { margin-top: calc(40 * var(--u)); }
+  .step { opacity: 0; transform: translateY(calc(120 * var(--u))); transition: opacity .5s ease, transform .6s cubic-bezier(.2, .8, .2, 1); }
+  .step.in { opacity: 1; transform: none; }
+
+  @media (prefers-reduced-motion: reduce) { .slide, .s2-cards, .s3-stage, .s4-stage, .s6-stage, .s3-stage > div { transition: none; } .s3-stage > div { transform: none !important; } .step { transform: none; } }
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+  <section class="slide s1 is-on" aria-label="Slide 1 of 9">
+    <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
+    <div class="body">
+      <div class="s1-text">
+        <p class="s1-kicker">EXCEPTION HANDLER’S PRESENTS</p>
+        <h1 class="s1-title">Shared Health Campaign Calender</h1>
+        <hr class="s1-rule">
+        <p class="s1-sub">One shared view of every health campaign in a country, from every organisation.</p>
+        <p class="s1-date">24th, December 2026</p>
+      </div>
+      <div class="s1-visual">
+        <figure class="shot back"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="assets/product-country.png" alt="Nigeria page of the Health Campaign Calendar: a month calendar of its health campaigns, with filters for disease, campaign type, organisation and platform."></figure>
+        <figure class="shot front"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="assets/product-globe.png" alt="Health Campaign Calendar home: a globe of the countries with health campaigns, campaigns running today marked with a ring, and a key of diseases."></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide s2" aria-label="Slide 2 of 9">
+    <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
+    <div class="body">
+      <h2 class="s2-title">What do we mean when we say a ‘Shared Health Campaign Calender’?</h2>
+      <ul class="s2-cards">
+        <li class="step">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M12 9v6M9 12h6"/></svg>
+          <h3>For what disease?</h3>
+        </li>
+        <li class="step">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+          <h3>Where?</h3>
+        </li>
+        <li class="step">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.2c.6-.1 1.3-.2 2-.2 2.8 0 5 2.2 5 5"/></svg>
+          <h3>By whom?</h3>
+        </li>
+        <li class="step">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 15h10"/><path d="M7 15l2-2M17 15l-2 2"/></svg>
+          <h3>How long?</h3>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+
+  <section class="slide s3" aria-label="Slide 3 of 9">
+    <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
+    <div class="body">
+      <h2 class="s3-title">Why exactly are we doing this?</h2>
+      <hr class="s3-rule">
+      <div class="s3-stage">
+        <div class="p1">
+        <div class="s3-quote step"><blockquote><p>“With an average of 14 campaigns per year, mass campaigns would have a substantial cumulative negative effect on routine health services.”</p><cite>Mounier-Jack et al., Global Health: Science and Practice, 2014 (study of a campaign in Mali)</cite></blockquote></div>
+        <ul class="s3-stats">
+          <li class="blue step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2l4 4M20 4l-9.5 9.5M14 6l4 4M8 12l4 4M15.5 8.5l-9 9H3v-3.5l9-9"/><path d="M3 21l3.5-3.5"/></svg><b>79–87%</b><span>fewer routine vaccinations a day, during just one campaign</span></li>
+          <li class="green step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M12 9v6M9 12h6"/></svg><b>67%</b><span>of health facilities stopped routine vaccination, during just one campaign</span></li>
+        </ul>
+        <p class="s3-line step">That is one campaign. Now imagine two clashing in the same place and the same week.</p>
+          <span class="step swap" aria-hidden="true"></span>
+        </div>
+        <div class="p2">
+          <p class="s3-big">Yes, campaigns do clash.</p>
+          <ol class="flow">
+            <li class="step">
+              <h3>No single body plans them</h3>
+              <ul class="orgs"><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Ministry of health</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>WHO</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>State governments</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>NGOs</span></li></ul>
+              <p>Four calendars. None of them sees the others.</p>
+            </li>
+            <li class="step">
+              <h3>So the months get crowded</h3>
+              <div class="apr" aria-label="Far North Cameroon, 14 November to 25 December 2011: Child Health Week 18 to 20 November, bed nets 25 to 30 November, meningitis A vaccination 6 to 12 December, polio vaccination 20 to 22 December"><b>Nov – Dec 2011, Far North Cameroon</b><div class="apr-g" aria-hidden="true"><s>M</s><s>T</s><s>W</s><s>T</s><s>F</s><s>S</s><s>S</s><i>14</i><i>15</i><i>16</i><i>17</i><i class="c-chw">18</i><i class="c-chw">19</i><i class="c-chw">20</i><i>21</i><i>22</i><i>23</i><i>24</i><i class="c-net">25</i><i class="c-net">26</i><i class="c-net">27</i><i class="c-net">28</i><i class="c-net">29</i><i class="c-net">30</i><i>1 Dec</i><i>2</i><i>3</i><i>4</i><i>5</i><i class="c-men">6</i><i class="c-men">7</i><i class="c-men">8</i><i class="c-men">9</i><i class="c-men">10</i><i class="c-men">11</i><i class="c-men">12</i><i>13</i><i>14</i><i>15</i><i>16</i><i>17</i><i>18</i><i>19</i><i class="c-pol">20</i><i class="c-pol">21</i><i class="c-pol">22</i><i>23</i><i>24</i><i>25</i></div></div>
+              <ul class="apr-k"><li><i class="c-chw"></i>Child Health Week</li><li><i class="c-net"></i>Bed nets</li><li><i class="c-men"></i>Meningitis A</li><li><i class="c-pol"></i>Polio</li></ul>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="slide s6" aria-label="Slide 4 of 9">
+    <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
+    <div class="body">
+      <h2 class="s3-title">Why exactly are we doing this?</h2>
+      <hr class="s3-rule">
+      <div class="s6-body">
+        <p class="s3-big">Case in point</p>
+        <ul class="s6-cases">
+          <li><em>Bangladesh, 2025</em><h3>A clash cancelled a measles campaign</h3><p>The national measles campaign was called off because it clashed with a typhoid vaccination drive. A measles epidemic followed that <strong>killed more than 1,400 children</strong>.</p><small>Source: Science; Prothom Alo</small></li>
+          <li><em>Cameroon, 2011</em><h3>4 campaigns in 5 weeks</h3><p>In the Far North region, the same health centres ran <strong>Child Health Week, bed nets, meningitis A and polio</strong> one after another.</p><small>Source: Mounier-Jack et al., Health Policy and Planning, 2016</small></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide s4" aria-label="Slide 5 of 9">
+    <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
+    <div class="body">
+      <h2 class="s3-title">Knowing about the clash is not enough</h2>
+      <hr class="s3-rule">
+      <div class="s4-stage">
+        <p class="s4-lead step">The answer is to plan campaigns together: integrated health campaigns.</p>
+        <ul class="vs">
+          <li class="now step"><small>Today</small><h3>Separate campaigns</h3>
+            <div class="trip"><em>Week 1</em><span class="pill"><i style="background:#5aa9e6"></i>Polio</span></div>
+            <div class="trip"><em>Week 3</em><span class="pill"><i style="background:#e77bb6"></i>Measles</span></div>
+            <div class="trip"><em>Week 5</em><span class="pill"><i style="background:#eab04f"></i>Vitamin A deficiency</span></div>
+            <p>3 trips. The same nurses leave the health centre 3 times.</p></li>
+          <li class="int step"><small>Integrated</small><h3>One health campaign</h3>
+            <div class="trip"><em>Week 1</em><span class="pill"><i style="background:#5aa9e6"></i>Polio</span><span class="pill"><i style="background:#e77bb6"></i>Measles</span><span class="pill"><i style="background:#eab04f"></i>Vitamin A deficiency</span></div>
+            <p>1 trip. The nurses go out once, and hopefully the health centre stays open the rest of the time.</p></li>
+        </ul>
+        <p class="s4-line step">To plan together, everyone first has to see what is planned, where and when. That is what the shared calendar is for.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide s5" aria-label="Slide 6 of 9">
+    <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
+    <div class="body">
+      <div class="s5-l">
+        <h2 class="s3-title">What we built</h2>
+        <hr class="s3-rule">
+        <ol class="s5-list tight">
+          <li class="step"><small>Each organisation plans alone</small><b>One shared calendar for every organisation</b></li>
+          <li class="step"><small>Details differ from plan to plan</small><b>A 4-step form gets the details that matter: type, when, where and stage</b></li>
+          <li class="step"><small>No one knows what else is running</small><b>See what is running today, in every country</b></li>
+          <li class="step"><small>Clashes are found too late</small><b>See what else falls in the same weeks, before you plan</b></li>
+        </ol>
+      </div>
+      <div class="s5-r">
+        <figure class="shot"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="assets/product-home.png" alt="Calendar home: “Health campaigns, on one shared calendar.”, a country search and the globe."></figure>
+        <figure class="shot"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="assets/flow-add-form.png" alt="Add Campaign form with 4 steps: Type, When, Where and Stage, and Your Campaign Summary."></figure>
+        <figure class="shot"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="assets/product-globe.png" alt="Globe: 15 campaigns running today in 15 countries, coloured by disease."></figure>
+        <figure class="shot"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="assets/product-all.png" alt="All countries month calendar: many campaigns in the same weeks, with “+10 more” on busy days."></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide s5 s7" aria-label="Slide 7 of 9">
+    <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
+    <div class="body">
+      <div class="s5-l">
+        <h2 class="s3-title">When campaigns clash</h2>
+        <hr class="s3-rule">
+        <ol class="s5-list tight">
+          <li class="step"><small>Campaign Runs at the Same Time</small><b>Before you publish, we show the clash, side by side</b></li>
+          <li class="step"><small>View Their Campaign</small><b>See what the other organisation has planned</b></li>
+          <li class="step"><small>Send a Message</small><b>Write to them, and choose what you share</b></li>
+          <li class="step"><small>Message Sent Successfully</small><b>They get it by email, and hopefully plan with you</b></li>
+        </ol>
+      </div>
+      <div class="s5-r">
+        <figure class="shot"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="assets/flow-clash.png" alt="Clash alert: Campaign Runs at the Same Time, 89% Match Found, with a table comparing both campaigns."></figure>
+        <figure class="shot"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="assets/flow-their.png" alt="Their Campaign: Measles vaccination by Population Services International, Far North, 17–30 Dec 2026."></figure>
+        <figure class="shot"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="assets/flow-message.png" alt="Message to Population Services International, with the match, a request and two share tick boxes."></figure>
+        <figure class="shot"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="assets/flow-sent.png" alt="Message Sent Successfully, with Add My Campaign."></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide s8" aria-label="Slide 8 of 9">
+    <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
+    <div class="body">
+      <h2 class="s3-title">Broader scope</h2>
+      <hr class="s3-rule">
+      <ol class="jr">
+        <li class="step">
+          <span class="jr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span>
+          <div class="jr-card">
+            <h3>Search can find us</h3>
+            <p>Search engines can crawl our public calendar.</p>
+            <div class="jr-search" aria-label="Example search">
+              <div class="jr-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>malaria campaign</div>
+              <p class="jr-res">3 organisations running malaria campaigns<small>Shared Health Campaign Calender</small></p>
+            </div>
+          </div>
+        </li>
+        <li class="step">
+          <span class="jr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+          <div class="jr-card">
+            <h3>They may land on our shared view</h3>
+            <p>To get more details, they open the shared calendar.</p>
+          </div>
+        </li>
+        <li class="step">
+          <span class="jr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>
+          <div class="jr-card">
+            <h3>They add their campaign</h3>
+            <p>Anyone running a health campaign can put it on the calendar.</p>
+          </div>
+        </li>
+        <li class="step">
+          <span class="jr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 9.5a2 2 0 1 1 2.5 1.9c-.3.1-.5.4-.5.7V12"/></svg></span>
+          <div class="jr-card">
+            <h3>While they add, we ask</h3>
+            <div class="jr-ask">
+              <div><b>Do you have a health campaign in place, or need help running one?</b><span>Could connect them to our other products</span></div>
+            </div>
+          </div>
+        </li>
+        <li class="step jr-later">
+          <span class="jr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg></span>
+          <div class="jr-card">
+            <span class="jr-tag">LATER</span>
+            <h3>Citizens too</h3>
+            <p>Citizens could get notified where a campaign is running next.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="slide s9" aria-label="Slide 9 of 9">
+    <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
+    <div class="body">
+      <h2 class="s9-title">Thank you</h2>
+      <hr class="s1-rule">
+      <p class="s1-kicker">FROM EXCEPTION HANDLER’S</p>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* ---- Slides: Enter moves to the next one ---- */
+const slides = [...document.querySelectorAll('.slide')];
+let at = 0;
+slides.forEach((s, i) => s.toggleAttribute('inert', i !== at));
+// Each slide's .step items come in one per press before moving on.
+const steps = slides.map((sl) => [...sl.querySelectorAll('.step')]);
+let shown = 0;
+const mark = () => { slides[at].classList.toggle('built', shown > 0); slides[at].dataset.n = shown; };
+function go(to, showAll) {
+  slides[at].classList.remove('is-on'); slides[at].inert = true;
+  at = to;
+  shown = showAll ? steps[at].length : 0;
+  steps[at].forEach((el, i) => el.classList.toggle('in', i < shown));
+  mark();
+  slides[at].classList.add('is-on'); slides[at].inert = false;
+}
+addEventListener('keydown', (e) => {
+  // Enter / Right / Down: next card, then next slide (Enter wraps to the first). Left / Up: back.
+  const n = slides.length;
+  const fwd = e.key === 'Enter' || e.key === 'ArrowRight' || e.key === 'ArrowDown';
+  const back = e.key === 'ArrowLeft' || e.key === 'ArrowUp';
+  if (!fwd && !back) return;
+  e.preventDefault();
+  if (fwd) {
+    if (shown < steps[at].length) { steps[at][shown++].classList.add('in'); mark(); return; }
+    if (at < n - 1) go(at + 1, false);
+    else if (e.key === 'Enter' && n > 1) go(0, false);
+  } else {
+    if (shown > 0) { steps[at][--shown].classList.remove('in'); mark(); return; }
+    if (at > 0) go(at - 1, true);
+  }
+});
+
+</script>
+</body>
+</html>
