@@ -223,6 +223,8 @@
   .s11-r::before { inset: 0; }
   .s11-r .shot { position: relative; width: auto; max-width: 84%; }
   .s11-r .shot img { width: auto; max-width: 100%; max-height: calc(700 * var(--u)); }
+  .sv .body { align-items: center; justify-content: center; padding: calc(32 * var(--u)) calc(96 * var(--u)); }
+  .sv video { display: block; max-width: 100%; max-height: 100%; border-radius: calc(16 * var(--u)); background: #000; box-shadow: 0 calc(24 * var(--u)) calc(60 * var(--u)) rgba(11, 61, 94, .18); }
   .step { opacity: 0; transform: translateY(calc(120 * var(--u))); transition: opacity .5s ease, transform .6s cubic-bezier(.2, .8, .2, 1); }
   .step.in { opacity: 1; transform: none; }
 
@@ -232,7 +234,7 @@
 <body>
 <main class="deck" id="deck">
 
-  <section class="slide s1 is-on" aria-label="Slide 1 of 10">
+  <section class="slide s1 is-on" aria-label="Slide 1 of 11">
     <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
     <div class="body">
       <div class="s1-text">
@@ -249,7 +251,7 @@
     </div>
   </section>
 
-  <section class="slide s2" aria-label="Slide 2 of 10">
+  <section class="slide s2" aria-label="Slide 2 of 11">
     <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
     <div class="body">
       <h2 class="s2-title">What do we mean when we say a ‘Shared Health Campaign Calender’?</h2>
@@ -275,7 +277,7 @@
   </section>
 
 
-  <section class="slide s3" aria-label="Slide 3 of 10">
+  <section class="slide s3" aria-label="Slide 3 of 11">
     <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
     <div class="body">
       <h2 class="s3-title">Why exactly are we doing this?</h2>
@@ -318,7 +320,7 @@
   </section>
 
 
-  <section class="slide s4" aria-label="Slide 4 of 10">
+  <section class="slide s4" aria-label="Slide 4 of 11">
     <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
     <div class="body">
       <h2 class="s3-title">Knowing about the clash is not enough</h2>
@@ -340,7 +342,14 @@
     </div>
   </section>
 
-  <section class="slide s5" aria-label="Slide 5 of 10">
+  <section class="slide sv" aria-label="Slide 5 of 11">
+    <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
+    <div class="body">
+      <video src="assets/demo.mp4" controls preload="auto" playsinline aria-label="Shared health campaign calendar video"></video>
+    </div>
+  </section>
+
+  <section class="slide s5" aria-label="Slide 6 of 11">
     <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
     <div class="body">
       <div class="s5-l">
@@ -360,7 +369,7 @@
     </div>
   </section>
 
-  <section class="slide s5 s7" aria-label="Slide 6 of 10">
+  <section class="slide s5 s7" aria-label="Slide 7 of 11">
     <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
     <div class="body">
       <div class="s5-l">
@@ -384,7 +393,7 @@
     </div>
   </section>
 
-  <section class="slide s5 s7" aria-label="Slide 7 of 10">
+  <section class="slide s5 s7" aria-label="Slide 8 of 11">
     <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
     <div class="body">
       <div class="s5-l">
@@ -402,7 +411,7 @@
     </div>
   </section>
 
-  <section class="slide s11" aria-label="Slide 8 of 10">
+  <section class="slide s11" aria-label="Slide 9 of 11">
     <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
     <div class="body">
       <div class="s11-l">
@@ -416,7 +425,7 @@
     </div>
   </section>
 
-  <section class="slide s8" aria-label="Slide 9 of 10">
+  <section class="slide s8" aria-label="Slide 10 of 11">
     <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
     <div class="body">
       <h2 class="s3-title">Broader scope</h2>
@@ -469,7 +478,7 @@
     </div>
   </section>
 
-  <section class="slide s9" aria-label="Slide 10 of 10">
+  <section class="slide s9" aria-label="Slide 11 of 11">
     <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
     <div class="body">
       <h2 class="s9-title">Thank you</h2>
@@ -496,12 +505,16 @@ function go(to, showAll) {
   steps[at].forEach((el, i) => el.classList.toggle('in', i < shown));
   mark();
   slides[at].classList.add('is-on'); slides[at].inert = false;
+  // The video plays when its slide comes up and stops when you leave it.
+  document.querySelectorAll('.slide video').forEach((v) => { if (v.closest('.slide') === slides[at]) { v.currentTime = 0; v.play().catch(() => {}); } else v.pause(); });
 }
 addEventListener('keydown', (e) => {
   // Enter / Right / Down: next card, then next slide (Enter wraps to the first). Left / Up: back.
   const n = slides.length;
   const fwd = e.key === 'Enter' || e.key === 'ArrowRight' || e.key === 'ArrowDown';
   const back = e.key === 'ArrowLeft' || e.key === 'ArrowUp';
+  const vid = slides[at].querySelector('video');
+  if (vid && e.key === ' ') { e.preventDefault(); vid.paused ? vid.play() : vid.pause(); return; }
   if (!fwd && !back) return;
   e.preventDefault();
   if (fwd) {
