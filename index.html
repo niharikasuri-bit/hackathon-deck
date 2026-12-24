@@ -10,7 +10,10 @@
   * { box-sizing: border-box; }
   /* One unit = 1px of a 1920×1080 design, so text keeps its size relation while the layout stretches to fill the screen */
   :root { --u: min(calc(100vw / 1920), calc(100vh / 1080)); --navy: #1f2d6e; }
-  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; overscroll-behavior: none; }
+  /* Swipes go to the deck, not to the browser (no swipe-to-go-back, no double-tap zoom) */
+  .deck { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .deck video { touch-action: auto; }
   body { font-family: 'DM Sans', 'Roboto', sans-serif; color: var(--navy); }
 
   .deck { position: fixed; inset: 0; }
@@ -530,6 +533,7 @@ addEventListener('keydown', (e) => {
 });
 // Touch and click: tap the right side to go on, the left side to go back; or swipe. Taps on the video work its own controls.
 let sx = null, sy = null, swiped = false;
+addEventListener('touchmove', (e) => { if (sx !== null && !e.target.closest('video')) e.preventDefault(); }, { passive: false });
 addEventListener('touchstart', (e) => { const t = e.changedTouches[0]; sx = t.clientX; sy = t.clientY; swiped = false; }, { passive: true });
 addEventListener('touchend', (e) => {
   if (sx === null) return;
