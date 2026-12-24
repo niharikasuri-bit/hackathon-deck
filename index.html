@@ -148,15 +148,18 @@
   .s5-list li::before { content: counter(f); position: absolute; left: calc(20 * var(--u)); top: calc(18 * var(--u)); display: grid; place-items: center; width: calc(40 * var(--u)); height: calc(40 * var(--u)); border-radius: 50%; background: #fbeee8; font: 700 calc(20 * var(--u)) 'Roboto', sans-serif; color: #a33e0b; }
   .s5-list small { display: block; font: 400 calc(20 * var(--u))/1.37 'DM Sans', sans-serif; color: #505a5f; }
   .s5-list b { display: block; margin-top: calc(4 * var(--u)); font: 700 calc(28 * var(--u))/1.25 'Roboto', sans-serif; color: var(--navy); }
-  .s5[data-n="1"] .s5-list li:nth-child(1), .s5[data-n="2"] .s5-list li:nth-child(2), .s5[data-n="3"] .s5-list li:nth-child(3), .s5[data-n="4"] .s5-list li:nth-child(4), .s5[data-n="5"] .s5-list li:nth-child(5), .s5[data-n="6"] .s5-list li:nth-child(6) { background: #fdf6f2; box-shadow: inset calc(5 * var(--u)) 0 0 #c84c0e; }
+  .s5[data-n="1"] .s5-list li:nth-child(1), .s5[data-n="2"] .s5-list li:nth-child(2), .s5[data-n="3"] .s5-list li:nth-child(3), .s5[data-n="4"] .s5-list li:nth-child(4), .s5[data-n="5"] .s5-list li:nth-child(5), .s5[data-n="6"] .s5-list li:nth-child(6), .s5[data-n="7"] .s5-list li:nth-child(7), .s5[data-n="8"] .s5-list li:nth-child(8) { background: #fdf6f2; box-shadow: inset calc(5 * var(--u)) 0 0 #c84c0e; }
   .s5-r { position: relative; flex: 1 1 0; aspect-ratio: 16 / 10; }
   .s5-r::before { content: ''; position: absolute; inset: -4% -3%; border-radius: calc(40 * var(--u)); background: linear-gradient(135deg, #fbeee8 0%, #eef6fc 100%); }
   .s5-r .shot { inset: 0; width: auto; opacity: 0; transform: translateY(calc(30 * var(--u))); transition: opacity .5s ease, transform .6s cubic-bezier(.2, .8, .2, 1); }
   .s5-r .shot img { width: 100%; height: calc(100% - 32 * var(--u)); object-fit: cover; object-position: top left; }
   .s5-r .shot img[src$="product-globe.png"] { object-fit: contain; object-position: center; background: #f3f7f9; }
-  .s5[data-n="1"] .shot:nth-child(1), .s5[data-n="2"] .shot:nth-child(2), .s5[data-n="3"] .shot:nth-child(3), .s5[data-n="4"] .shot:nth-child(4), .s5[data-n="5"] .shot:nth-child(5), .s5[data-n="6"] .shot:nth-child(6) { opacity: 1; transform: none; }
+  .s5[data-n="1"] .shot:nth-child(1), .s5[data-n="2"] .shot:nth-child(2), .s5[data-n="3"] .shot:nth-child(3), .s5[data-n="4"] .shot:nth-child(4), .s5[data-n="5"] .shot:nth-child(5), .s5[data-n="6"] .shot:nth-child(6), .s5[data-n="7"] .shot:nth-child(7), .s5[data-n="8"] .shot:nth-child(8) { opacity: 1; transform: none; }
   .s5-list.tight li { padding-top: calc(12 * var(--u)); padding-bottom: calc(12 * var(--u)); }
   .s5-list.tight li::before { top: calc(12 * var(--u)); }
+  .s7 .s5-list.tight li { padding-top: calc(9 * var(--u)); padding-bottom: calc(9 * var(--u)); }
+  .s7 .s5-list.tight li::before { top: calc(9 * var(--u)); }
+  .s7 .s5-list { margin-top: calc(24 * var(--u)); }
   .s7 .s5-r { aspect-ratio: 2820 / 1650; }
   .s7:not(.built) .shot:nth-child(1) { opacity: 1; transform: none; }
   .s7 .s5-r .shot img { object-fit: contain; object-position: center; background: #5a5a5a; }
@@ -332,9 +335,9 @@
         <h2 class="s3-title">What we built</h2>
         <hr class="s3-rule">
         <ol class="s5-list tight">
-          <li class="step"><small>Shared view</small><b>See every campaign by day, week, month or year, and look by country, disease or organisation</b></li>
-          <li class="step"><small>Add a campaign</small><b>Add a campaign to the calendar with ease: a 4-step form for type, when, where and stage</b></li>
-          <li class="step"><small>Follow and add to my calendar</small><b>Follow a campaign, or add it to your own calendar</b></li>
+          <li class="step"><small>No one sees every campaign in one place</small><b>See every campaign by day, week, month or year, and look by country, disease or organisation</b></li>
+          <li class="step"><small>Each organisation keeps its plans its own way</small><b>Add a campaign to the calendar with ease: a 4-step form for type, when, where and stage</b></li>
+          <li class="step"><small>Plans change, and others hear late</small><b>Follow a campaign, or add it to your own calendar</b></li>
         </ol>
       </div>
       <div class="s5-r">
@@ -352,11 +355,13 @@
         <h2 class="s3-title">When campaigns clash</h2>
         <hr class="s3-rule">
         <ol class="s5-list tight">
-          <li class="step"><small>Campaign Runs at the Same Time</small><b>Before you publish, we show the clash, side by side</b></li>
-          <li class="step"><small>What You Can Do</small><b>We suggest ways to work together, like sharing visits on those days</b></li>
+          <li class="step"><small>Campaign Runs at the Same Time</small><b>Before you publish, we show the clash</b></li>
+          <li class="step"><small>What You Can Do</small><b>We suggest ways to work together</b></li>
           <li class="step"><small>View Their Campaign</small><b>See what the other organisation has planned</b></li>
           <li class="step"><small>Send a Message</small><b>Write to them, and choose what you share</b></li>
           <li class="step"><small>Message Sent Successfully</small><b>They get it by email, and hopefully plan with you</b></li>
+          <li class="step"><small>Why are you changing this campaign?</small><b>On edit, we ask if they are delivering it together</b></li>
+          <li class="step"><small>Why are you deleting this campaign?</small><b>On delete, we ask the same, to learn if they collaborated</b></li>
         </ol>
       </div>
       <div class="s5-r">
@@ -365,6 +370,8 @@
         <figure class="shot"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="assets/flow-their.png" alt="Their Campaign: Measles vaccination by Population Services International, Far North, 17–30 Dec 2026."></figure>
         <figure class="shot"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="assets/flow-message.png" alt="Message to Population Services International, with the match, a request and two share tick boxes."></figure>
         <figure class="shot"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="assets/flow-sent.png" alt="Message Sent Successfully, with Add My Campaign."></figure>
+        <figure class="shot"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="assets/flow-edit.png" alt="Why are you changing this campaign? Delivering it together with another campaign is chosen, then: Did you find the other campaign on DIGIT Campaign Calendar? Yes."></figure>
+        <figure class="shot"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="assets/flow-delete.png" alt="Why are you deleting this campaign? A Before You Delete warning, the same reasons, and: Did you find the other campaign on DIGIT Campaign Calendar? Yes."></figure>
       </div>
     </div>
   </section>
