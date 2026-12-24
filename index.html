@@ -149,7 +149,8 @@
   .s5-list small { display: block; font: 400 calc(20 * var(--u))/1.37 'DM Sans', sans-serif; color: #505a5f; }
   .s5-list b { display: block; margin-top: calc(4 * var(--u)); font: 700 calc(28 * var(--u))/1.25 'Roboto', sans-serif; color: var(--navy); }
   .s5[data-n="1"] .s5-list li:nth-child(1), .s5[data-n="2"] .s5-list li:nth-child(2), .s5[data-n="3"] .s5-list li:nth-child(3), .s5[data-n="4"] .s5-list li:nth-child(4), .s5[data-n="5"] .s5-list li:nth-child(5), .s5[data-n="6"] .s5-list li:nth-child(6), .s5[data-n="7"] .s5-list li:nth-child(7), .s5[data-n="8"] .s5-list li:nth-child(8) { background: #fdf6f2; box-shadow: inset calc(5 * var(--u)) 0 0 #c84c0e; }
-  .s5-r { position: relative; flex: 1 1 0; aspect-ratio: 16 / 10; }
+  .s5-r { position: relative; flex: 1 1 0; aspect-ratio: 16 / 10; max-width: calc(1150 * var(--u)); }
+  .s5 .body { justify-content: space-between; }
   .s5-r::before { content: ''; position: absolute; inset: -4% -3%; border-radius: calc(40 * var(--u)); background: linear-gradient(135deg, #fbeee8 0%, #eef6fc 100%); }
   .s5-r .shot { inset: 0; width: auto; opacity: 0; transform: translateY(calc(30 * var(--u))); transition: opacity .5s ease, transform .6s cubic-bezier(.2, .8, .2, 1); }
   .s5-r .shot img { width: 100%; height: calc(100% - 32 * var(--u)); object-fit: cover; object-position: top left; }
