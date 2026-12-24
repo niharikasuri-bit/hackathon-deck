@@ -508,25 +508,40 @@ function go(to, showAll) {
   // The video plays when its slide comes up and stops when you leave it.
   document.querySelectorAll('.slide video').forEach((v) => { if (v.closest('.slide') === slides[at]) { v.currentTime = 0; v.play().catch(() => {}); } else v.pause(); });
 }
-addEventListener('keydown', (e) => {
-  // Enter / Right / Down: next card, then next slide (Enter wraps to the first). Left / Up: back.
+function next(wrap) {
   const n = slides.length;
-  const fwd = e.key === 'Enter' || e.key === 'ArrowRight' || e.key === 'ArrowDown';
-  const back = e.key === 'ArrowLeft' || e.key === 'ArrowUp';
+  if (shown < steps[at].length) { steps[at][shown++].classList.add('in'); mark(); return; }
+  if (at < n - 1) go(at + 1, false);
+  else if (wrap && n > 1) go(0, false);
+}
+function prev() {
+  if (shown > 0) { steps[at][--shown].classList.remove('in'); mark(); return; }
+  if (at > 0) go(at - 1, true);
+}
+addEventListener('keydown', (e) => {
+  // Enter / Return / Right / Down / Page Down: next card, then next slide (Enter wraps to the first). Left / Up / Page Up: back.
   const vid = slides[at].querySelector('video');
   if (vid && e.key === ' ') { e.preventDefault(); vid.paused ? vid.play() : vid.pause(); return; }
+  const fwd = e.key === 'Enter' || e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown';
+  const back = e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp';
   if (!fwd && !back) return;
   e.preventDefault();
-  if (fwd) {
-    if (shown < steps[at].length) { steps[at][shown++].classList.add('in'); mark(); return; }
-    if (at < n - 1) go(at + 1, false);
-    else if (e.key === 'Enter' && n > 1) go(0, false);
-  } else {
-    if (shown > 0) { steps[at][--shown].classList.remove('in'); mark(); return; }
-    if (at > 0) go(at - 1, true);
-  }
+  fwd ? next(e.key === 'Enter') : prev();
 });
-
+// Touch and click: tap the right side to go on, the left side to go back; or swipe. Taps on the video work its own controls.
+let sx = null, sy = null, swiped = false;
+addEventListener('touchstart', (e) => { const t = e.changedTouches[0]; sx = t.clientX; sy = t.clientY; swiped = false; }, { passive: true });
+addEventListener('touchend', (e) => {
+  if (sx === null) return;
+  const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+  sx = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { swiped = true; dx < 0 ? next(false) : prev(); }
+}, { passive: true });
+addEventListener('click', (e) => {
+  if (swiped) { swiped = false; return; }
+  if (e.target.closest('video, a, button, input')) return;
+  e.clientX > innerWidth * 0.35 ? next(false) : prev();
+});
 </script>
 </body>
 </html>
