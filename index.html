@@ -81,6 +81,10 @@
   .s3-stage > .p2 { opacity: 0; transform: translateX(calc(160 * var(--u))); pointer-events: none; }
   .s3:has(.swap.in) .p1 { opacity: 0; transform: translateX(calc(-160 * var(--u))); pointer-events: none; }
   .s3:has(.swap.in) .p2 { opacity: 1; transform: none; pointer-events: auto; }
+  .s3-stage > .p3 { grid-area: 1 / 1; opacity: 0; transform: translateX(calc(160 * var(--u))); pointer-events: none; transition: opacity .5s ease, transform .6s cubic-bezier(.2, .8, .2, 1); }
+  .s3:has(.swap2.in) .p2 { opacity: 0; transform: translateX(calc(-160 * var(--u))); pointer-events: none; }
+  .s3:has(.swap2.in) .p3 { opacity: 1; transform: none; pointer-events: auto; }
+  .p3 .s6-cases { margin-top: calc(32 * var(--u)); }
   .s3-big { margin: calc(44 * var(--u)) 0 0; font: 700 calc(48 * var(--u))/1.2 'DM Sans', sans-serif; color: #c84c0e; }
   .flow { display: grid; grid-template-columns: 1fr 1.3fr; gap: calc(32 * var(--u)); margin: calc(32 * var(--u)) 0 0; padding: 0; list-style: none; }
   .flow > li { position: relative; padding: calc(32 * var(--u)) calc(36 * var(--u)); border-radius: calc(20 * var(--u)); background: #fdf6f2; }
@@ -213,7 +217,7 @@
 <body>
 <main class="deck" id="deck">
 
-  <section class="slide s1 is-on" aria-label="Slide 1 of 9">
+  <section class="slide s1 is-on" aria-label="Slide 1 of 8">
     <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
     <div class="body">
       <div class="s1-text">
@@ -230,7 +234,7 @@
     </div>
   </section>
 
-  <section class="slide s2" aria-label="Slide 2 of 9">
+  <section class="slide s2" aria-label="Slide 2 of 8">
     <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
     <div class="body">
       <h2 class="s2-title">What do we mean when we say a ‘Shared Health Campaign Calender’?</h2>
@@ -256,7 +260,7 @@
   </section>
 
 
-  <section class="slide s3" aria-label="Slide 3 of 9">
+  <section class="slide s3" aria-label="Slide 3 of 8">
     <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
     <div class="body">
       <h2 class="s3-title">Why exactly are we doing this?</h2>
@@ -285,28 +289,21 @@
               <ul class="apr-k"><li><i class="c-chw"></i>Child Health Week</li><li><i class="c-net"></i>Bed nets</li><li><i class="c-men"></i>Meningitis A</li><li><i class="c-pol"></i>Polio</li></ul>
             </li>
           </ol>
+          <span class="step swap2" aria-hidden="true"></span>
+        </div>
+        <div class="p3">
+          <p class="s3-big">Case in point</p>
+          <ul class="s6-cases">
+          <li><em>Bangladesh, 2025</em><h3>A clash cancelled a measles campaign</h3><p>The national measles campaign was called off because it clashed with a typhoid vaccination drive. A measles epidemic followed that <strong>killed more than 1,400 children</strong>.</p><small>Source: Science; Prothom Alo</small></li>
+          <li><em>Cameroon, 2011</em><h3>4 campaigns in 5 weeks</h3><p>In the Far North region, the same health centres ran <strong>Child Health Week, bed nets, meningitis A and polio</strong> one after another.</p><small>Source: Mounier-Jack et al., Health Policy and Planning, 2016</small></li>
+        </ul>
         </div>
       </div>
     </div>
   </section>
 
 
-  <section class="slide s6" aria-label="Slide 4 of 9">
-    <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
-    <div class="body">
-      <h2 class="s3-title">Why exactly are we doing this?</h2>
-      <hr class="s3-rule">
-      <div class="s6-body">
-        <p class="s3-big step">Case in point</p>
-        <ul class="s6-cases">
-          <li class="step"><em>Bangladesh, 2025</em><h3>A clash cancelled a measles campaign</h3><p>The national measles campaign was called off because it clashed with a typhoid vaccination drive. A measles epidemic followed that <strong>killed more than 1,400 children</strong>.</p><small>Source: Science; Prothom Alo</small></li>
-          <li class="step"><em>Cameroon, 2011</em><h3>4 campaigns in 5 weeks</h3><p>In the Far North region, the same health centres ran <strong>Child Health Week, bed nets, meningitis A and polio</strong> one after another.</p><small>Source: Mounier-Jack et al., Health Policy and Planning, 2016</small></li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section class="slide s4" aria-label="Slide 5 of 9">
+  <section class="slide s4" aria-label="Slide 4 of 8">
     <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
     <div class="body">
       <h2 class="s3-title">Knowing about the clash is not enough</h2>
@@ -328,7 +325,7 @@
     </div>
   </section>
 
-  <section class="slide s5" aria-label="Slide 6 of 9">
+  <section class="slide s5" aria-label="Slide 5 of 8">
     <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
     <div class="body">
       <div class="s5-l">
@@ -350,7 +347,7 @@
     </div>
   </section>
 
-  <section class="slide s5 s7" aria-label="Slide 7 of 9">
+  <section class="slide s5 s7" aria-label="Slide 6 of 8">
     <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
     <div class="body">
       <div class="s5-l">
@@ -374,7 +371,7 @@
     </div>
   </section>
 
-  <section class="slide s8" aria-label="Slide 8 of 9">
+  <section class="slide s8" aria-label="Slide 7 of 8">
     <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
     <div class="body">
       <h2 class="s3-title">Broader scope</h2>
@@ -428,7 +425,7 @@
     </div>
   </section>
 
-  <section class="slide s9" aria-label="Slide 9 of 9">
+  <section class="slide s9" aria-label="Slide 8 of 8">
     <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
     <div class="body">
       <h2 class="s9-title">Thank you</h2>
