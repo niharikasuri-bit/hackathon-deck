@@ -212,6 +212,7 @@
   .s9 .s1-kicker { margin-top: calc(40 * var(--u)); }
   .s11 .body { flex-direction: row; align-items: center; gap: calc(64 * var(--u)); }
   .s11-l { flex: 0 0 42%; }
+  .s11-sub { margin: calc(32 * var(--u)) 0 0; font: 400 calc(30 * var(--u))/1.4 'DM Sans', sans-serif; color: #363636; }
   .s11-list { margin: calc(36 * var(--u)) 0 0; padding: 0; list-style: none; display: grid; gap: calc(18 * var(--u)); }
   .s11-list li { position: relative; padding-left: calc(36 * var(--u)); font: 500 calc(28 * var(--u))/1.35 'DM Sans', sans-serif; color: var(--navy); }
   .s11-list li::before { content: ''; position: absolute; left: 0; top: calc(13 * var(--u)); width: calc(14 * var(--u)); height: calc(14 * var(--u)); border-radius: 50%; background: #c84c0e; }
@@ -401,14 +402,9 @@
     <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
     <div class="body">
       <div class="s11-l">
-        <h2 class="s3-title">And a chatbot to simplify enquiries</h2>
+        <h2 class="s3-title">And of course, a chatbot to simplify enquiries</h2>
         <hr class="s3-rule">
-        <ul class="s11-list">
-          <li>Ask Kalenda what is running, when, and who runs it</li>
-          <li>It answers from the campaigns on this calendar only</li>
-          <li>In English, French or Portuguese</li>
-          <li>Listen reads the answer aloud</li>
-        </ul>
+        <p class="s11-sub">Ask Kalenda what is running, when, and who runs it.</p>
       </div>
       <div class="s11-r">
         <figure class="shot"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="assets/flow-kalenda.png" alt="Kalenda, the campaign calendar helper, answering “Who runs campaigns in Nigeria?” with 6 organisations and their campaign counts."></figure>
