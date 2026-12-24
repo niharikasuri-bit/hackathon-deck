@@ -218,7 +218,10 @@
   .s11-list li::before { content: ''; position: absolute; left: 0; top: calc(13 * var(--u)); width: calc(14 * var(--u)); height: calc(14 * var(--u)); border-radius: 50%; background: #c84c0e; }
   .s11-r { position: relative; flex: 1 1 0; display: flex; justify-content: center; }
   .s11-r::before { content: ''; position: absolute; inset: -4% 0; border-radius: calc(40 * var(--u)); background: linear-gradient(135deg, #fbeee8 0%, #eef6fc 100%); }
-  .s11-r .shot { position: relative; width: 78%; }
+  .s11-r { padding: calc(36 * var(--u)) 0; }
+  .s11-r::before { inset: 0; }
+  .s11-r .shot { position: relative; width: auto; max-width: 84%; }
+  .s11-r .shot img { width: auto; max-width: 100%; max-height: calc(700 * var(--u)); }
   .step { opacity: 0; transform: translateY(calc(120 * var(--u))); transition: opacity .5s ease, transform .6s cubic-bezier(.2, .8, .2, 1); }
   .step.in { opacity: 1; transform: none; }
 
