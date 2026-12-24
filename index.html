@@ -196,6 +196,10 @@
   .jr-later .jr-ic svg { stroke: #0b4b66; }
   .jr-later .jr-card { border: calc(2 * var(--u)) dashed #9fc3d6; background: #eef6fc; }
   .jr-tag { align-self: flex-start; margin-bottom: calc(10 * var(--u)); padding: calc(4 * var(--u)) calc(12 * var(--u)); border-radius: 999px; background: #0b4b66; font: 700 calc(15 * var(--u)) 'Roboto', sans-serif; letter-spacing: .04em; color: #fff; }
+  .jr-done .jr-ic { background: #fff; border: calc(3 * var(--u)) solid #c84c0e; }
+  .jr-done .jr-ic svg { stroke: #c84c0e; }
+  .jr-done .jr-card { border: calc(2 * var(--u)) solid #f0cdb9; background: #fff; }
+  .jr-done .jr-tag { background: #fbeee8; color: #a33e0b; }
   .s9 .body { flex-direction: column; justify-content: center; align-items: center; text-align: center; }
   .s9-title { margin: 0; font: 400 calc(120 * var(--u))/1.14 'DM Sans', sans-serif; color: var(--navy); }
   .s9 .s1-rule { margin: calc(40 * var(--u)) auto 0; width: calc(320 * var(--u)); }
@@ -385,16 +389,18 @@
             </div>
           </div>
         </li>
-        <li class="step">
+        <li class="step jr-done">
           <span class="jr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
           <div class="jr-card">
+            <span class="jr-tag">ALREADY BUILT</span>
             <h3>They may land on our shared view</h3>
             <p>To get more details, they open the shared calendar.</p>
           </div>
         </li>
-        <li class="step">
+        <li class="step jr-done">
           <span class="jr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>
           <div class="jr-card">
+            <span class="jr-tag">ALREADY BUILT</span>
             <h3>They add their campaign</h3>
             <p>Anyone running a health campaign can put it on the calendar.</p>
           </div>
