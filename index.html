@@ -210,6 +210,14 @@
   .s9-title { margin: 0; font: 400 calc(120 * var(--u))/1.14 'DM Sans', sans-serif; color: var(--navy); }
   .s9 .s1-rule { margin: calc(40 * var(--u)) auto 0; width: calc(320 * var(--u)); }
   .s9 .s1-kicker { margin-top: calc(40 * var(--u)); }
+  .s11 .body { flex-direction: row; align-items: center; gap: calc(64 * var(--u)); }
+  .s11-l { flex: 0 0 42%; }
+  .s11-list { margin: calc(36 * var(--u)) 0 0; padding: 0; list-style: none; display: grid; gap: calc(18 * var(--u)); }
+  .s11-list li { position: relative; padding-left: calc(36 * var(--u)); font: 500 calc(28 * var(--u))/1.35 'DM Sans', sans-serif; color: var(--navy); }
+  .s11-list li::before { content: ''; position: absolute; left: 0; top: calc(13 * var(--u)); width: calc(14 * var(--u)); height: calc(14 * var(--u)); border-radius: 50%; background: #c84c0e; }
+  .s11-r { position: relative; flex: 1 1 0; display: flex; justify-content: center; }
+  .s11-r::before { content: ''; position: absolute; inset: -4% 0; border-radius: calc(40 * var(--u)); background: linear-gradient(135deg, #fbeee8 0%, #eef6fc 100%); }
+  .s11-r .shot { position: relative; width: 78%; }
   .step { opacity: 0; transform: translateY(calc(120 * var(--u))); transition: opacity .5s ease, transform .6s cubic-bezier(.2, .8, .2, 1); }
   .step.in { opacity: 1; transform: none; }
 
@@ -219,7 +227,7 @@
 <body>
 <main class="deck" id="deck">
 
-  <section class="slide s1 is-on" aria-label="Slide 1 of 9">
+  <section class="slide s1 is-on" aria-label="Slide 1 of 10">
     <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
     <div class="body">
       <div class="s1-text">
@@ -236,7 +244,7 @@
     </div>
   </section>
 
-  <section class="slide s2" aria-label="Slide 2 of 9">
+  <section class="slide s2" aria-label="Slide 2 of 10">
     <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
     <div class="body">
       <h2 class="s2-title">What do we mean when we say a ‘Shared Health Campaign Calender’?</h2>
@@ -262,7 +270,7 @@
   </section>
 
 
-  <section class="slide s3" aria-label="Slide 3 of 9">
+  <section class="slide s3" aria-label="Slide 3 of 10">
     <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
     <div class="body">
       <h2 class="s3-title">Why exactly are we doing this?</h2>
@@ -305,7 +313,7 @@
   </section>
 
 
-  <section class="slide s4" aria-label="Slide 4 of 9">
+  <section class="slide s4" aria-label="Slide 4 of 10">
     <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
     <div class="body">
       <h2 class="s3-title">Knowing about the clash is not enough</h2>
@@ -327,7 +335,7 @@
     </div>
   </section>
 
-  <section class="slide s5" aria-label="Slide 5 of 9">
+  <section class="slide s5" aria-label="Slide 5 of 10">
     <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
     <div class="body">
       <div class="s5-l">
@@ -347,7 +355,7 @@
     </div>
   </section>
 
-  <section class="slide s5 s7" aria-label="Slide 6 of 9">
+  <section class="slide s5 s7" aria-label="Slide 6 of 10">
     <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
     <div class="body">
       <div class="s5-l">
@@ -371,7 +379,7 @@
     </div>
   </section>
 
-  <section class="slide s5 s7" aria-label="Slide 7 of 9">
+  <section class="slide s5 s7" aria-label="Slide 7 of 10">
     <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
     <div class="body">
       <div class="s5-l">
@@ -389,7 +397,26 @@
     </div>
   </section>
 
-  <section class="slide s8" aria-label="Slide 8 of 9">
+  <section class="slide s11" aria-label="Slide 8 of 10">
+    <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
+    <div class="body">
+      <div class="s11-l">
+        <h2 class="s3-title">And a chatbot to simplify enquiries</h2>
+        <hr class="s3-rule">
+        <ul class="s11-list">
+          <li>Ask Kalenda what is running, when, and who runs it</li>
+          <li>It answers from the campaigns on this calendar only</li>
+          <li>In English, French or Portuguese</li>
+          <li>Listen reads the answer aloud</li>
+        </ul>
+      </div>
+      <div class="s11-r">
+        <figure class="shot"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="assets/flow-kalenda.png" alt="Kalenda, the campaign calendar helper, answering “Who runs campaigns in Nigeria?” with 6 organisations and their campaign counts."></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide s8" aria-label="Slide 9 of 10">
     <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
     <div class="body">
       <h2 class="s3-title">Broader scope</h2>
@@ -442,7 +469,7 @@
     </div>
   </section>
 
-  <section class="slide s9" aria-label="Slide 9 of 9">
+  <section class="slide s9" aria-label="Slide 10 of 10">
     <header class="head"><img class="egov" src="assets/egov-logo.png" alt="eGov"><img class="digit" src="assets/digit-logo.png" alt="DIGIT"></header>
     <div class="body">
       <h2 class="s9-title">Thank you</h2>
